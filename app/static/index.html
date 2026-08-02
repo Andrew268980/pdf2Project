@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PDF 施工进度识别组件</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>PDF 施工进度识别</h1>
+      <p>文字页直接提取，异常页局部 OCR，DeepSeek 负责语义抽取，Python 负责排程。</p>
+    </div>
+    <span class="badge">第一版</span>
+  </header>
+
+  <main class="container">
+    <section class="card" id="uploadCard">
+      <h2>1. 上传文件</h2>
+      <form id="uploadForm">
+        <label class="dropzone">
+          <input id="pdfFile" type="file" name="pdf" accept=".pdf,application/pdf" required>
+          <strong>选择 PDF 文件</strong>
+          <span>单个文件，最大 50MB、1000页</span>
+          <em id="fileName">尚未选择文件</em>
+        </label>
+        <div class="form-grid">
+          <label>
+            <span>项目开工日期</span>
+            <input type="date" id="projectStart" name="project_start_date" required>
+          </label>
+          <label>
+            <span>合同总工期（自然日）</span>
+            <input type="number" id="totalDuration" name="total_duration_days" min="1" required placeholder="例如 365">
+          </label>
+        </div>
+        <button class="primary" type="submit">开始识别</button>
+      </form>
+    </section>
+
+    <section class="card hidden" id="progressCard">
+      <h2>2. 处理进度</h2>
+      <div class="progress-track"><div id="progressBar"></div></div>
+      <div class="progress-meta">
+        <strong id="progressStage">等待处理</strong>
+        <span id="progressPercent">0%</span>
+      </div>
+      <p id="progressMessage"></p>
+      <p class="error hidden" id="errorMessage"></p>
+    </section>
+
+    <section class="card hidden" id="durationCard">
+      <h2>3. 确认任务工期</h2>
+      <p>普通任务必须有确定工期才能生成完整进度。缺失工期请填写，冲突工期请选择。</p>
+      <form id="durationForm">
+        <div id="durationItems"></div>
+        <button class="primary" type="submit">确认工期并生成进度表</button>
+      </form>
+    </section>
+
+    <section class="card hidden" id="resultCard">
+      <div class="result-head">
+        <div>
+          <h2>4. 结构化任务表</h2>
+          <p id="projectSummary"></p>
+        </div>
+        <div class="actions">
+          <button id="expandAll" type="button">全部展开</button>
+          <button id="collapseAll" type="button">折叠阶段</button>
+          <a id="jsonLink" class="button-link" href="#">导出 JSON</a>
+          <a id="csvLink" class="button-link primary" href="#">导出 CSV</a>
+        </div>
+      </div>
+      <div id="globalWarnings"></div>
+      <div class="toolbar">
+        <input id="searchInput" type="search" placeholder="搜索任务名称">
+        <label><input id="inferredFilter" type="checkbox"> 只看大模型推断关系</label>
+        <label><input id="warningFilter" type="checkbox"> 只看有提示的任务</label>
+      </div>
+      <div class="workspace">
+        <div class="table-pane">
+          <table>
+            <thead>
+              <tr>
+                <th>WBS</th><th>任务名称</th><th>类型</th><th>工期</th>
+                <th>前置关系</th><th>开始日期</th><th>结束日期</th>
+              </tr>
+            </thead>
+            <tbody id="taskBody"></tbody>
+          </table>
+        </div>
+        <aside class="evidence-pane">
+          <h3>PDF 原文高亮</h3>
+          <p id="evidenceHint">点击任务查看对应原文。</p>
+          <img id="evidenceImage" class="hidden" alt="PDF原文高亮">
+          <blockquote id="evidenceText" class="hidden"></blockquote>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
